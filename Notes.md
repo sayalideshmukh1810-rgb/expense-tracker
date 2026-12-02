@@ -104,3 +104,100 @@ GET    /analytics/trend?months=6
 GET    /analytics/budget-status?month=2026-12
 
 Why pagination? A user with 5,000 expenses shouldn't get all of them in one response — slow for the server, the network and the browser.
+
+
+
+6. Phase 1 — Project Setup (FastAPI + PostgreSQL in Docker)
+
+Goal: get the API running and connected to the database. Verified with GET /health → 200 OK.
+
+6.1 Project structure
+expense-tracker/
+├── app/
+│   ├── __init__.py        ← makes "app" a Python package
+│   ├── config.py          ← reads settings from .env
+│   ├── database.py        ← DB engine, sessions, get_db()
+│   └── main.py            ← FastAPI app + routes
+├── .env                   ← real config/secrets — NEVER committed
+├── .env.example           ← template of required keys — committed
+├── docker-compose.yml     ← runs PostgreSQL
+├── requirements.txt       ← Python dependencies
+└── NOTES.md
+
+
+6.2 Why a virtual environment (venv)?
+Keeps this project's packages separate from other projects and from system Python.
+Different projects can use different versions of the same library without conflicts.
+requirements.txt lets anyone recreate the same environment: pip install -r requirements.txt.
+On Windows PowerShell, activating may be blocked by the execution policy → fixed once with Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.
+
+
+6.3 Why run PostgreSQL in Docker instead of installing it?
+One command (docker compose up -d) gives everyone the exact same Postgres version.
+Nothing installed on my system; easy to delete and start fresh.
+Same setup will be reused later for deployment (Phase 6).
+
+
+6.4 .env vs .env.example
+File	Used by	Committed?
+.env	Docker Compose and the app actually read it	❌ Never — contains secrets
+.env.example	Nobody at runtime — a template showing which keys are needed	✅ Yes
+Python's .gitignore already excludes .env.
+In real projects .env.example has placeholders (POSTGRES_PASSWORD=change_me), never real passwords.
+
+
+6.5 Docker volumes — is my data safe?
+volumes: pgdata stores the database files outside the container.
+Container = laptop, volume = external hard drive.
+docker compose down → removes the container, volume stays → data is safe.
+docker compose down -v → also deletes the volume → data is gone permanently.
+Only use -v when I deliberately want to wipe everything.
+
+
+6.6 config.py — settings with pydantic-settings
+BaseSettings loads values from environment variables / .env automatically.
+database_url: str is required. If DATABASE_URL is missing, the app refuses to start (pydantic raises a ValidationError when Settings() is created).
+This is fail fast — better to crash at startup with a clear error than fail on a user's request.
+extra="ignore" → skip keys the app doesn't need (like POSTGRES_USER).
+Why config outside code? Same code runs locally, in tests and in production — only .env changes.
+
+
+6.7 database.py — engine, sessions, get_db()
+Engine manages a connection pool — open connections that get reused, because opening a new connection for every request is slow.
+pool_pre_ping=True → tests a connection before using it, so stale connections (e.g. after a DB restart) are replaced instead of causing errors.
+Session = one unit of work with the database. SessionLocal is a factory that creates them.
+get_db():
+yield db hands the session to the endpoint and pauses get_db() while the request runs.
+After the response, execution resumes and finally closes the session — even if the request crashed with an exception → no connection leaks.
+
+
+6.8 main.py — FastAPI app and /health
+@app.get("/health") → runs this function for GET /health.
+Depends(get_db) = dependency injection: FastAPI calls get_db(), passes the session in, and cleans it up afterwards.
+SELECT 1 = simplest possible query; if it works, the DB connection works.
+Why /health? Deployment platforms and Docker ping it to check the app is alive and restart it if not.
+uvicorn app.main:app --reload → "in app/main.py, run the object app"; --reload restarts on file save.
+
+
+6.9 Things I noticed while running it
+GET / → 404 because no route exists for / (correct behaviour).
+GET /health. → 404 — routes match exactly; the extra dot makes it a different path.
+Opening /docs also loads /openapi.json — FastAPI auto-generates an OpenAPI spec from my code, and the docs page is built from it.
+
+
+6.10 Debugging story (good to tell in interviews)
+Problem: docker compose up -d warned that POSTGRES_USER etc. were "not set", and docker ps showed nothing.
+Investigation: docker ps -a showed the container had exited; docker logs expense_db showed Postgres refused to start without a password.
+Cause: .env was empty — I had put the values only in .env.example.
+Fix: filled .env, then docker compose down -v (to wipe the failed first-time setup) and docker compose up -d.
+Lesson: read warnings carefully; docker ps -a and docker logs show why a container died.
+6.11 Useful commands
+powershell
+docker compose up -d          # start containers in the background
+docker compose down           # stop and remove containers (data kept)
+docker compose down -v        # ...and delete volumes (data lost!)
+docker ps                     # running containers
+docker ps -a                  # all containers, including stopped
+docker logs expense_db        # see a container's output/errors
+uvicorn app.main:app --reload # run the API
+git status                    # check .env and venv/ are NOT listed before committi
