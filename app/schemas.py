@@ -1,10 +1,10 @@
-from datetime import datetime
-
 from email_validator import EmailNotValidError, validate_email
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.config import settings
 from app.email_rules import DISPOSABLE_DOMAINS
+from datetime import date, datetime
+from decimal import Decimal
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -56,3 +56,71 @@ class CategoryOut(BaseModel):
     id: int
     name: str
     created_at: datetime
+
+class ExpenseCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    category_id: int
+    spent_on: date
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("spent_on")
+    @classmethod
+    def not_in_future(cls, value: date) -> date:
+        if value > date.today():
+            raise ValueError("Date cannot be in the future")
+        return value
+
+    @field_validator("note")
+    @classmethod
+    def empty_note_to_none(cls, value: str | None) -> str | None:
+        return value or None
+
+
+class CategoryBrief(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
+
+class ExpenseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    amount: Decimal
+    category: CategoryBrief
+    spent_on: date
+    note: str | None
+    created_at: datetime
+
+
+class ExpensePage(BaseModel):
+    items: list[ExpenseOut]
+    total: int
+    page: int
+    limit: int
+
+
+
+class ExpenseUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    amount: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
+    category_id: int | None = None
+    spent_on: date | None = None
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("spent_on")
+    @classmethod
+    def not_in_future(cls, value: date | None) -> date | None:
+        if value is not None and value > date.today():
+            raise ValueError("Date cannot be in the future")
+        return value
+
+    @field_validator("note")
+    @classmethod
+    def empty_note_to_none(cls, value: str | None) -> str | None:
+        return value or None
