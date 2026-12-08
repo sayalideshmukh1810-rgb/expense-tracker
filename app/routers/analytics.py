@@ -11,10 +11,11 @@ from app.models import User
 from app.schemas import MonthlySummary
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.schemas import CategoryBreakdown, CategorySpending, MonthlySummary, MonthTotal
+from app.schemas import MONTH_PATTERN, CategoryBreakdown, CategorySpending, MonthlySummary, MonthTotal
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
-MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+
 
 
 def month_bounds(month: str) -> tuple[date, date, date]:

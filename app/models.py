@@ -74,5 +74,6 @@ class Budget(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id", ondelete="CASCADE"))
+    category: Mapped["Category"] = relationship()
     month: Mapped[date] = mapped_column(Date)
     limit_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))

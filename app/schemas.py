@@ -6,6 +6,8 @@ from app.email_rules import DISPOSABLE_DOMAINS
 from datetime import date, datetime
 from decimal import Decimal
 
+MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$" 
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
@@ -151,3 +153,18 @@ class CategoryBreakdown(BaseModel):
 class MonthTotal(BaseModel):
     month: str
     total: Decimal
+
+
+class BudgetSet(BaseModel):
+    category_id: int
+    month: str = Field(pattern=MONTH_PATTERN, description="Format: YYYY-MM")
+    limit_amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+
+
+class BudgetOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    category: CategoryBrief
+    month: date
+    limit_amount: Decimal
