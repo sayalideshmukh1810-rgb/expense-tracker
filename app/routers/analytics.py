@@ -10,7 +10,7 @@ from app.deps import get_current_user
 from app.models import User
 from app.schemas import MonthlySummary
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from app.schemas import CategoryBreakdown, CategorySpending, MonthlySummary
+from app.schemas import CategoryBreakdown, CategorySpending, MonthlySummary, MonthTotal
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -25,6 +25,10 @@ def month_bounds(month: str) -> tuple[date, date, date]:
     prev_start = date(year - (mon == 1), (mon - 2) % 12 + 1, 1)
     return prev_start, start, next_start
 
+def shift_month(d: date, months: int) -> date:
+    """First day of the month that is `months` away from d's month (negative = past)."""
+    index = d.year * 12 + (d.month - 1) + months
+    return date(index // 12, index % 12 + 1, 1)
 
 @router.get("/summary", response_model=MonthlySummary)
 def monthly_summary(
@@ -111,3 +115,39 @@ def spending_by_category(
     return CategoryBreakdown(
         from_date=from_date, to_date=to_date, total=grand_total, categories=categories
     )
+
+
+
+@router.get("/trend", response_model=list[MonthTotal])
+def spending_trend(
+    months: int = Query(default=6, ge=1, le=24),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    end = shift_month(date.today(), 0)             # first day of this month
+    start = shift_month(date.today(), -(months - 1))
+
+    rows = db.execute(
+        text("""
+            WITH months AS (
+                SELECT generate_series(
+                    CAST(:start AS date),
+                    CAST(:end AS date),
+                    interval '1 month'
+                )::date AS month_start
+            )
+            SELECT
+                to_char(m.month_start, 'YYYY-MM') AS month,
+                COALESCE(SUM(e.amount), 0)        AS total
+            FROM months m
+            LEFT JOIN expenses e
+              ON e.user_id = :user_id
+             AND e.spent_on >= m.month_start
+             AND e.spent_on <  m.month_start + interval '1 month'
+            GROUP BY m.month_start
+            ORDER BY m.month_start
+        """),
+        {"user_id": current_user.id, "start": start, "end": end},
+    ).all()
+
+    return [MonthTotal(month=r.month, total=r.total) for r in rows]

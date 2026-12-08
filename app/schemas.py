@@ -146,3 +146,8 @@ class CategoryBreakdown(BaseModel):
     to_date: date
     total: Decimal
     categories: list[CategorySpending]
+
+
+class MonthTotal(BaseModel):
+    month: str
+    total: Decimal
