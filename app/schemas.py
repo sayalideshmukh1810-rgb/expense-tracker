@@ -5,6 +5,7 @@ from app.config import settings
 from app.email_rules import DISPOSABLE_DOMAINS
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 
 MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$" 
 
@@ -168,3 +169,15 @@ class BudgetOut(BaseModel):
     category: CategoryBrief
     month: date
     limit_amount: Decimal
+
+
+
+class BudgetStatus(BaseModel):
+    budget_id: int
+    category_id: int
+    name: str
+    limit_amount: Decimal
+    spent: Decimal
+    remaining: Decimal
+    percent_used: float
+    status: Literal["ok", "warning", "over_budget"]

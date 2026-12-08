@@ -12,7 +12,11 @@ from app.schemas import MonthlySummary
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.schemas import CategoryBreakdown, CategorySpending, MonthlySummary, MonthTotal
 from app.schemas import MONTH_PATTERN, CategoryBreakdown, CategorySpending, MonthlySummary, MonthTotal
+from app.schemas import (
+    MONTH_PATTERN, BudgetStatus, CategoryBreakdown, CategorySpending, MonthlySummary, MonthTotal,
+)
 
+WARNING_THRESHOLD = 80
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
 
@@ -152,3 +156,66 @@ def spending_trend(
     ).all()
 
     return [MonthTotal(month=r.month, total=r.total) for r in rows]
+
+
+
+
+@router.get("/budget-status", response_model=list[BudgetStatus])
+def budget_status(
+    month: str | None = Query(default=None, pattern=MONTH_PATTERN, description="Format: YYYY-MM"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    month = month or date.today().strftime("%Y-%m")
+    _, start, next_start = month_bounds(month)
+
+    rows = db.execute(
+        text("""
+            WITH spent AS (
+                SELECT category_id, SUM(amount) AS spent
+                FROM expenses
+                WHERE user_id = :user_id
+                  AND spent_on >= :start
+                  AND spent_on <  :next_start
+                GROUP BY category_id
+            )
+            SELECT
+                b.id                                        AS budget_id,
+                c.id                                        AS category_id,
+                c.name                                      AS name,
+                b.limit_amount                              AS limit_amount,
+                COALESCE(s.spent, 0)                        AS spent,
+                b.limit_amount - COALESCE(s.spent, 0)       AS remaining,
+                ROUND(COALESCE(s.spent, 0) * 100.0 / b.limit_amount, 1) AS percent_used
+            FROM budgets b
+            JOIN categories c ON c.id = b.category_id
+            LEFT JOIN spent s ON s.category_id = b.category_id
+            WHERE b.user_id = :user_id
+              AND b.month = :start
+            ORDER BY percent_used DESC
+        """),
+        {"user_id": current_user.id, "start": start, "next_start": next_start},
+    ).all()
+
+    result = []
+    for r in rows:
+        percent = float(r.percent_used)
+        if r.spent > r.limit_amount:
+            status_label = "over_budget"
+        elif percent >= WARNING_THRESHOLD:
+            status_label = "warning"
+        else:
+            status_label = "ok"
+        result.append(
+            BudgetStatus(
+                budget_id=r.budget_id,
+                category_id=r.category_id,
+                name=r.name,
+                limit_amount=r.limit_amount,
+                spent=r.spent,
+                remaining=r.remaining,
+                percent_used=percent,
+                status=status_label,
+            )
+        )
+    return result
