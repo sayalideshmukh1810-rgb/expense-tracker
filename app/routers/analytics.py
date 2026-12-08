@@ -9,6 +9,8 @@ from app.database import get_db
 from app.deps import get_current_user
 from app.models import User
 from app.schemas import MonthlySummary
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from app.schemas import CategoryBreakdown, CategorySpending, MonthlySummary
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -56,4 +58,56 @@ def monthly_summary(
         previous_month_total=previous_total,
         change_percent=change,
         expense_count=row.expense_count,
+    )
+
+
+@router.get("/by-category", response_model=CategoryBreakdown)
+def spending_by_category(
+    from_date: date | None = Query(default=None, alias="from"),
+    to_date: date | None = Query(default=None, alias="to"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    today = date.today()
+    from_date = from_date or today.replace(day=1)
+    to_date = to_date or today
+    if from_date > to_date:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="'from' must be on or before 'to'",
+        )
+
+    rows = db.execute(
+        text("""
+            SELECT
+                c.id                AS category_id,
+                c.name              AS name,
+                SUM(e.amount)       AS total,
+                COUNT(*)            AS expense_count,
+                ROUND(SUM(e.amount) * 100.0 / SUM(SUM(e.amount)) OVER (), 1) AS percent
+            FROM expenses e
+            JOIN categories c ON c.id = e.category_id
+            WHERE e.user_id = :user_id
+              AND e.spent_on >= :from_date
+              AND e.spent_on <= :to_date
+            GROUP BY c.id, c.name
+            ORDER BY total DESC
+        """),
+        {"user_id": current_user.id, "from_date": from_date, "to_date": to_date},
+    ).all()
+
+    categories = [
+        CategorySpending(
+            category_id=r.category_id,
+            name=r.name,
+            total=r.total,
+            expense_count=r.expense_count,
+            percent=float(r.percent),
+        )
+        for r in rows
+    ]
+    grand_total = sum((c.total for c in categories), Decimal("0"))
+
+    return CategoryBreakdown(
+        from_date=from_date, to_date=to_date, total=grand_total, categories=categories
     )

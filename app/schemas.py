@@ -132,3 +132,17 @@ class MonthlySummary(BaseModel):
     previous_month_total: Decimal
     change_percent: float | None
     expense_count: int
+
+class CategorySpending(BaseModel):
+    category_id: int
+    name: str
+    total: Decimal
+    expense_count: int
+    percent: float
+
+
+class CategoryBreakdown(BaseModel):
+    from_date: date
+    to_date: date
+    total: Decimal
+    categories: list[CategorySpending]
