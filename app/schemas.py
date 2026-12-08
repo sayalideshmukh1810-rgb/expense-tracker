@@ -124,3 +124,11 @@ class ExpenseUpdate(BaseModel):
     @classmethod
     def empty_note_to_none(cls, value: str | None) -> str | None:
         return value or None
+
+
+class MonthlySummary(BaseModel):
+    month: str
+    total: Decimal
+    previous_month_total: Decimal
+    change_percent: float | None
+    expense_count: int
