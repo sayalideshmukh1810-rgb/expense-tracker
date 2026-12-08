@@ -82,7 +82,7 @@ def spending_by_category(
     to_date = to_date or today
     if from_date > to_date:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="'from' must be on or before 'to'",
         )
 

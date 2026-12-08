@@ -74,7 +74,7 @@ def list_expenses(
 ):
     if from_date and to_date and from_date > to_date:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="'from' must be on or before 'to'",
         )
 
@@ -114,7 +114,7 @@ def update_expense(
     for field in ("amount", "category_id", "spent_on"):
         if field in updates and updates[field] is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"{field} cannot be null",
             )
 

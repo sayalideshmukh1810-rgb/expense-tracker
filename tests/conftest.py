@@ -1,0 +1,71 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+
+from app.config import settings
+from app.database import get_db
+from app.main import app
+from app.models import Base
+
+# Safety: never run tests against the real database.
+assert settings.test_database_url, "Set TEST_DATABASE_URL in .env"
+assert settings.test_database_url != settings.database_url, "Test DB must differ from the real DB"
+
+# No DNS lookups during tests: faster, and works offline.
+settings.check_email_deliverability = False
+
+engine = create_engine(settings.test_database_url)
+TestingSessionLocal = sessionmaker(bind=engine, autoflush=False)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def create_tables():
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    yield
+    Base.metadata.drop_all(engine)
+
+
+@pytest.fixture(autouse=True)
+def clean_tables():
+    yield
+    with engine.begin() as conn:
+        conn.execute(text("TRUNCATE users, categories, expenses, budgets RESTART IDENTITY CASCADE"))
+
+
+def override_get_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+@pytest.fixture
+def client():
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def auth_client(client):
+    client.post("/auth/register", json={"email": "test@gmail.com", "password": "password123"})
+    response = client.post(
+        "/auth/login", data={"username": "test@gmail.com", "password": "password123"}
+    )
+    client.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+    return client
+
+
+@pytest.fixture
+def other_auth_client(client):
+    with TestClient(app) as other:
+        other.post("/auth/register", json={"email": "other@gmail.com", "password": "password123"})
+        response = other.post(
+            "/auth/login", data={"username": "other@gmail.com", "password": "password123"}
+        )
+        other.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+        yield other
