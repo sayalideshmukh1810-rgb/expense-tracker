@@ -1,6 +1,4 @@
-def category_id(client, name):
-    categories = client.get("/categories").json()
-    return next(c["id"] for c in categories if c["name"] == name)
+from tests.helpers import category_id
 
 
 def test_create_category_returns_201(auth_client):
