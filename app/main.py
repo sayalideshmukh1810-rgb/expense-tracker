@@ -5,6 +5,7 @@ from app.database import get_db
 from app.routers import auth, categories, expenses
 from app.routers import analytics, auth, categories, expenses
 from app.routers import analytics, auth, budgets, categories, expenses
+from fastapi.responses import RedirectResponse
 
 
 app = FastAPI(title="Expense Tracker API")
@@ -17,3 +18,8 @@ app.include_router(budgets.router)
 def health(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
     return {"status": "ok", "database": "connected"}
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
