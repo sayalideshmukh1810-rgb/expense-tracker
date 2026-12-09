@@ -6,9 +6,20 @@ from app.routers import auth, categories, expenses
 from app.routers import analytics, auth, categories, expenses
 from app.routers import analytics, auth, budgets, categories, expenses
 from fastapi.responses import RedirectResponse
+from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
 
 
 app = FastAPI(title="Expense Tracker API")
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(auth.router)
 app.include_router(categories.router) 
 app.include_router(expenses.router)
@@ -23,3 +34,6 @@ def health(db: Session = Depends(get_db)):
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse(url="/docs")
+
+
+

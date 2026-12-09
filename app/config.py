@@ -8,5 +8,6 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     check_email_deliverability: bool = True
     test_database_url: str | None = None
+    cors_origins: list[str] = ["http://localhost:5173"]
 
 settings = Settings()
