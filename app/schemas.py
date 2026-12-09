@@ -32,6 +32,7 @@ class UserOut(BaseModel):
 
     id: int
     email: EmailStr
+    is_verified: bool
     created_at: datetime
 
 
@@ -181,3 +182,15 @@ class BudgetStatus(BaseModel):
     remaining: Decimal
     percent_used: float
     status: Literal["ok", "warning", "over_budget"]
+
+class VerifyEmailRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+class ResendCodeRequest(BaseModel):
+    email: EmailStr
+
+
+class MessageOut(BaseModel):
+    message: str

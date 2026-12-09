@@ -9,5 +9,8 @@ class Settings(BaseSettings):
     check_email_deliverability: bool = True
     test_database_url: str | None = None
     cors_origins: list[str] = ["http://localhost:5173"]
+    brevo_api_key: str | None = None
+    email_sender: str | None = None
+    email_sender_name: str = "Expense Tracker"
 
 settings = Settings()

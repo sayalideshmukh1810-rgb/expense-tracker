@@ -14,6 +14,7 @@ assert settings.test_database_url != settings.database_url, "Test DB must differ
 
 # No DNS lookups during tests: faster, and works offline.
 settings.check_email_deliverability = False
+settings.brevo_api_key = None
 
 engine = create_engine(settings.test_database_url)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False)
@@ -51,21 +52,30 @@ def client():
 
 
 @pytest.fixture
-def auth_client(client):
-    client.post("/auth/register", json={"email": "test@gmail.com", "password": "password123"})
-    response = client.post(
-        "/auth/login", data={"username": "test@gmail.com", "password": "password123"}
+def sent_codes(monkeypatch):
+    codes = {}
+    monkeypatch.setattr(
+        "app.verification.deliver_code",
+        lambda email, code: codes.__setitem__(email, code),
     )
-    client.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+    return codes
+
+def signup_and_verify(test_client, sent_codes, email):
+    test_client.post("/auth/register", json={"email": email, "password": "password123"})
+    response = test_client.post(
+        "/auth/verify-email", json={"email": email, "code": sent_codes[email]}
+    )
+    test_client.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+
+
+@pytest.fixture
+def auth_client(client, sent_codes):
+    signup_and_verify(client, sent_codes, "test@gmail.com")
     return client
 
 
 @pytest.fixture
-def other_auth_client(client):
+def other_auth_client(client, sent_codes):
     with TestClient(app) as other:
-        other.post("/auth/register", json={"email": "other@gmail.com", "password": "password123"})
-        response = other.post(
-            "/auth/login", data={"username": "other@gmail.com", "password": "password123"}
-        )
-        other.headers["Authorization"] = f"Bearer {response.json()['access_token']}"
+        signup_and_verify(other, sent_codes, "other@gmail.com")
         yield other
