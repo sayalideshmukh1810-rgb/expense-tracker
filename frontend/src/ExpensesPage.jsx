@@ -1,22 +1,13 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api";
-
-function today() {
-  return new Date().toLocaleDateString("en-CA"); // "YYYY-MM-DD" in local time
-}
-
-function formatMoney(amount) {
-  return "₹" + Number(amount).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
+import { money, today } from "./format";
 
 export default function ExpensesPage() {
   const [categories, setCategories] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [total, setTotal] = useState(0);
 
+  const [editingId, setEditingId] = useState(null);
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [spentOn, setSpentOn] = useState(today());
@@ -42,23 +33,49 @@ export default function ExpensesPage() {
       .catch((err) => setError(err.message));
   }, []);
 
-  async function handleAdd(event) {
+  function resetForm() {
+    setEditingId(null);
+    setAmount("");
+    setSpentOn(today());
+    setNote("");
+    setError("");
+  }
+
+  function startEdit(expense) {
+    setEditingId(expense.id);
+    setAmount(expense.amount);
+    setCategoryId(expense.category.id);
+    setSpentOn(expense.spent_on);
+    setNote(expense.note ?? "");
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
     setSaving(true);
+    const body = JSON.stringify({
+      amount,
+      category_id: Number(categoryId),
+      spent_on: spentOn,
+      note: note || null,
+    });
     try {
-      await apiFetch("/expenses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount,
-          category_id: Number(categoryId),
-          spent_on: spentOn,
-          note: note || null,
-        }),
-      });
-      setAmount("");
-      setNote("");
+      if (editingId) {
+        await apiFetch(`/expenses/${editingId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body,
+        });
+      } else {
+        await apiFetch("/expenses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body,
+        });
+      }
+      resetForm();
       await loadExpenses();
     } catch (err) {
       setError(err.message);
@@ -71,6 +88,7 @@ export default function ExpensesPage() {
     if (!window.confirm("Delete this expense?")) return;
     try {
       await apiFetch(`/expenses/${id}`, { method: "DELETE" });
+      if (id === editingId) resetForm();
       await loadExpenses();
     } catch (err) {
       setError(err.message);
@@ -80,8 +98,8 @@ export default function ExpensesPage() {
   return (
     <>
       <div className="card">
-        <h2>Add expense</h2>
-        <form onSubmit={handleAdd}>
+        <h2>{editingId ? "Edit expense" : "Add expense"}</h2>
+        <form onSubmit={handleSubmit}>
           <div className="row">
             <label>
               Amount (₹)
@@ -121,8 +139,13 @@ export default function ExpensesPage() {
           </div>
           {error && <p className="error">{error}</p>}
           <button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Add expense"}
+            {saving ? "Saving..." : editingId ? "Save changes" : "Add expense"}
           </button>
+          {editingId && (
+            <button type="button" className="secondary" onClick={resetForm}>
+              Cancel
+            </button>
+          )}
         </form>
       </div>
 
@@ -133,7 +156,7 @@ export default function ExpensesPage() {
         ) : (
           <ul className="expense-list">
             {expenses.map((e) => (
-              <li key={e.id}>
+              <li key={e.id} className={e.id === editingId ? "editing" : ""}>
                 <div>
                   <strong>{e.category.name}</strong>
                   <div className="muted">
@@ -142,7 +165,10 @@ export default function ExpensesPage() {
                   </div>
                 </div>
                 <div className="row-right">
-                  <span>{formatMoney(e.amount)}</span>
+                  <span>{money(e.amount)}</span>
+                  <button className="icon" onClick={() => startEdit(e)} aria-label="Edit expense">
+                    ✎
+                  </button>
                   <button className="icon" onClick={() => handleDelete(e.id)} aria-label="Delete expense">
                     ✕
                   </button>

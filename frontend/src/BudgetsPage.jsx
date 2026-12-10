@@ -25,6 +25,13 @@ export default function BudgetsPage() {
       .catch((err) => setError(err.message));
   }, [month]);
 
+  function startEdit(status) {
+    setCategoryId(status.category_id);
+    setLimit(status.limit_amount);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function handleSet(event) {
     event.preventDefault();
     setError("");
@@ -105,6 +112,9 @@ export default function BudgetsPage() {
                   <span className="muted">
                     {money(s.spent)} of {money(s.limit_amount)}
                   </span>
+                  <button className="icon" onClick={() => startEdit(s)} aria-label="Edit budget">
+                    ✎
+                  </button>
                   <button className="icon" onClick={() => handleDelete(s.budget_id)} aria-label="Remove budget">
                     ✕
                   </button>
