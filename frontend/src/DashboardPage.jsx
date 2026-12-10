@@ -4,7 +4,7 @@ import {
 } from "recharts";
 import { apiFetch } from "./api";
 
-const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#64748b"];
+const COLORS = ["#780116", "#F7B538", "#A8323F", "#E39A1E", "#C9606B", "#FAD27A", "#4E0010"];
 
 function money(amount) {
   return "₹" + Number(amount).toLocaleString("en-IN", {
@@ -88,7 +88,7 @@ export default function DashboardPage() {
             <XAxis dataKey="month" fontSize={12} />
             <YAxis fontSize={12} />
             <Tooltip formatter={(value) => money(value)} />
-            <Bar dataKey="total" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="total" fill="#780116" radius={[10, 10, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
