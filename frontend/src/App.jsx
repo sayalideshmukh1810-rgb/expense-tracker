@@ -3,6 +3,7 @@ import { apiFetch, clearToken, getToken } from "./api";
 import LoginPage from "./LoginPage";
 import ExpensesPage from "./ExpensesPage";
 import DashboardPage from "./DashboardPage";
+import BudgetsPage from "./BudgetsPage";
 
 function Home({ onLogout }) {
   const [user, setUser] = useState(null);
@@ -35,11 +36,20 @@ function Home({ onLogout }) {
         >
           Expenses
         </button>
+        <button
+          className={tab === "budgets" ? "tab active" : "tab"}
+          onClick={() => setTab("budgets")}
+        >
+          Budgets
+        </button>
       </nav>
-      {tab === "dashboard" ? <DashboardPage /> : <ExpensesPage />}
+      {tab === "dashboard" && <DashboardPage />}
+      {tab === "expenses" && <ExpensesPage />}
+      {tab === "budgets" && <BudgetsPage />}
     </div>
   );
 }
+
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(Boolean(getToken()));
 
