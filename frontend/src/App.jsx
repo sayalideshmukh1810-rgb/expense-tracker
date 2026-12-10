@@ -4,6 +4,14 @@ import LoginPage from "./LoginPage";
 import ExpensesPage from "./ExpensesPage";
 import DashboardPage from "./DashboardPage";
 import BudgetsPage from "./BudgetsPage";
+import CategoriesPage from "./CategoriesPage";
+
+const TABS = [
+  { id: "dashboard", label: "Dashboard" },
+  { id: "expenses", label: "Expenses" },
+  { id: "budgets", label: "Budgets" },
+  { id: "categories", label: "Categories" },
+];
 
 function Home({ onLogout }) {
   const [user, setUser] = useState(null);
@@ -24,28 +32,20 @@ function Home({ onLogout }) {
         <button className="small" onClick={onLogout}>Log out</button>
       </header>
       <nav className="tabs">
-        <button
-          className={tab === "dashboard" ? "tab active" : "tab"}
-          onClick={() => setTab("dashboard")}
-        >
-          Dashboard
-        </button>
-        <button
-          className={tab === "expenses" ? "tab active" : "tab"}
-          onClick={() => setTab("expenses")}
-        >
-          Expenses
-        </button>
-        <button
-          className={tab === "budgets" ? "tab active" : "tab"}
-          onClick={() => setTab("budgets")}
-        >
-          Budgets
-        </button>
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            className={tab === t.id ? "tab active" : "tab"}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
       </nav>
       {tab === "dashboard" && <DashboardPage />}
       {tab === "expenses" && <ExpensesPage />}
       {tab === "budgets" && <BudgetsPage />}
+      {tab === "categories" && <CategoriesPage />}
     </div>
   );
 }
