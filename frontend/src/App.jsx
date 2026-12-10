@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch, clearToken, getToken } from "./api";
 import LoginPage from "./LoginPage";
+import ExpensesPage from "./ExpensesPage";
 
 function Home({ onLogout }) {
   const [user, setUser] = useState(null);
@@ -13,11 +14,13 @@ function Home({ onLogout }) {
 
   if (!user) return <p className="card">Loading...</p>;
 
-  return (
-    <div className="card">
-      <h1>Welcome 👋</h1>
-      <p>Logged in as <strong>{user.email}</strong></p>
-      <button onClick={onLogout}>Log out</button>
+    return (
+    <div className="page">
+      <header className="topbar">
+        <span>Logged in as <strong>{user.email}</strong></span>
+        <button className="small" onClick={onLogout}>Log out</button>
+      </header>
+      <ExpensesPage />
     </div>
   );
 }
