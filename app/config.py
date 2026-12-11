@@ -12,5 +12,11 @@ class Settings(BaseSettings):
     brevo_api_key: str | None = None
     email_sender: str | None = None
     email_sender_name: str = "Expense Tracker"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash"
+    
+
+    
+
 
 settings = Settings()

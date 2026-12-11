@@ -10,3 +10,4 @@ python-multipart
 pydantic[email]
 httpx
 langchain-core == 1.9.4
+langchain-google-genai == 4.6.0
