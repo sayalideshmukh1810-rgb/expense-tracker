@@ -14,31 +14,43 @@ const PAGES = [
   { id: "categories", label: "Categories" },
 ];
 
+const HEADLINE = "Know where every rupee goes.".split(" ");
+
 function AuthScreen({ onLoggedIn }) {
   return (
     <div className="auth">
-      <div className="ruler left" aria-hidden="true" />
-      <div className="ruler right" aria-hidden="true" />
-      <span className="coord left mono-label" aria-hidden="true">₹ INR</span>
-      <span className="coord right mono-label" aria-hidden="true">v1.0</span>
+      <div className="ruler left anim-grow" aria-hidden="true" />
+      <div className="ruler right anim-grow" aria-hidden="true" />
+      <span className="coord left mono-label anim-fade" style={{ animationDelay: "0.4s" }} aria-hidden="true">₹ INR</span>
+      <span className="coord right mono-label anim-fade" style={{ animationDelay: "0.4s" }} aria-hidden="true">v1.0</span>
 
-      <header className="auth-top">
+      <header className="auth-top anim-drop">
         <div className="auth-brand">
-          <Coin symbol="₹" size={26} /> Expense Tracker
+          <Coin size={26} /> Expense Tracker
         </div>
       </header>
 
       <section className="auth-hero">
-        <span className="mono-label"><span className="dot" />Expense intelligence</span>
-        <h1 className="auth-headline">Know where every rupee goes.</h1>
+        <h1 className="auth-headline" aria-label="Know where every rupee goes.">
+          {HEADLINE.map((word, i) => (
+            <span className="word" key={i} aria-hidden="true">
+              <span style={{ animationDelay: `${0.25 + i * 0.08}s` }}>{word}</span>
+            </span>
+          ))}
+        </h1>
+
         <CoinRing />
-        <p className="auth-sub">
+
+        <p className="auth-sub anim-fade" style={{ animationDelay: "1.3s" }}>
           Track spending, set monthly budgets and see clear analytics, all in one place.
         </p>
-        <LoginPage onLoggedIn={onLoggedIn} />
+
+        <div className="anim-rise" style={{ animationDelay: "1.45s", width: "100%", maxWidth: 400 }}>
+          <LoginPage onLoggedIn={onLoggedIn} />
+        </div>
       </section>
 
-        <footer className="auth-foot mono-label">
+      <footer className="auth-foot mono-label anim-fade" style={{ animationDelay: "1.6s" }}>
         Coin image: The Metropolitan Museum of Art, Open Access
       </footer>
     </div>
@@ -69,7 +81,7 @@ function Home({ onLogout }) {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <Coin symbol="₹" size={30} />
+          <Coin size={30} />
           <span>Expense Tracker</span>
         </div>
         <nav className="nav">

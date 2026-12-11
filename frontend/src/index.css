@@ -277,3 +277,65 @@ button.small.secondary { margin-top: 0; }
 
 
 .coin-img { display: block; border-radius: 50%; user-select: none; }
+
+
+/* ---------- Login header without the cream bar ---------- */
+.auth-top {
+  background: transparent;
+  color: var(--white);
+  padding: 20px 28px;
+  margin: 0;
+  border-radius: 0;
+}
+
+
+
+
+/* ---------- Login intro animation ---------- */
+.auth-headline .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-right: 0.22em;
+}
+.auth-headline .word:last-child { margin-right: 0; }
+.auth-headline .word > span {
+  display: inline-block;
+  animation: wordUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wordUp {
+  from { transform: translateY(110%); }
+  to { transform: none; }
+}
+
+.coin-fly { animation: coinIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes coinIn {
+  from { opacity: 0; transform: translateY(-320px) rotate(-200deg) scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+.coin-ring-spin { animation: coinSpin 60s linear 1.6s infinite; }
+
+.anim-fade { animation: fadeIn 0.7s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.anim-rise { animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+.anim-drop { animation: drop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: none; }
+}
+
+.anim-grow { transform-origin: top; animation: grow 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-headline .word > span, .coin-fly, .anim-fade, .anim-rise, .anim-drop, .anim-grow {
+    animation: none;
+  }
+}

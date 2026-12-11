@@ -24,7 +24,9 @@ export function CoinRing() {
             className="coin-slot"
             style={{ transform: `rotate(${i * step}deg) translateY(-100px)` }}
           >
-            <Coin size={84} />
+            <div className="coin-fly" style={{ animationDelay: `${0.6 + i * 0.09}s` }}>
+              <Coin size={84} />
+            </div>
           </div>
         ))}
       </div>
