@@ -3,8 +3,9 @@ from decimal import Decimal
 
 import pytest
 
-from app.routers.analytics import shift_month
+from app.services.analytics import shift_month
 from tests.helpers import add_expense, category_id
+
 
 
 # ---------- Monthly summary ----------
