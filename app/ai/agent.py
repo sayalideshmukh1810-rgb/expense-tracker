@@ -15,6 +15,8 @@ from app.config import settings
 MAX_RETRIES = 2
 SMALL_NUMBER_LIMIT = 12  # counts like "top 3" are allowed without a source
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+class AssistantNotConfigured(Exception):
+    pass
 FALLBACK_ANSWER = (
     "Sorry, I couldn't produce an answer I could verify against your data. "
     "Try asking about a specific month or category."
@@ -119,7 +121,7 @@ def build_graph(db: Session, user_id: int):
 
 def ask(db: Session, user_id: int, question: str) -> dict:
     if not settings.gemini_api_key:
-        raise RuntimeError("GEMINI_API_KEY is not set")
+        raise AssistantNotConfigured("GEMINI_API_KEY is not set")
 
     final = build_graph(db, user_id).invoke(
         {"messages": [HumanMessage(question)], "retries": 0, "unsupported": []},

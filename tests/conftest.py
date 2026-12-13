@@ -15,6 +15,7 @@ assert settings.test_database_url != settings.database_url, "Test DB must differ
 # No DNS lookups during tests: faster, and works offline.
 settings.check_email_deliverability = False
 settings.brevo_api_key = None
+settings.gemini_api_key = None
 
 engine = create_engine(settings.test_database_url)
 TestingSessionLocal = sessionmaker(bind=engine, autoflush=False)

@@ -194,3 +194,17 @@ class ResendCodeRequest(BaseModel):
 
 class MessageOut(BaseModel):
     message: str
+
+
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    question: str = Field(min_length=1, max_length=500)
+
+
+class AskResponse(BaseModel):
+    answer: str
+    verified: bool
+    tools_used: list[str]
