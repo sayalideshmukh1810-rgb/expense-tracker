@@ -7,9 +7,11 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.deps import get_current_user
 from app.email import EmailError
+from app.services.demo import DemoLimitReached, create_demo_user
 from app.models import Category, User
 from app.schemas import MessageOut, ResendCodeRequest, Token, UserCreate, UserOut, VerifyEmailRequest
 from app.security import create_access_token, hash_password, verify_password
@@ -57,6 +59,21 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Email not verified",
+        )
+    return Token(access_token=create_access_token(user.id))
+
+
+@router.post("/demo", response_model=Token, status_code=status.HTTP_201_CREATED)
+def demo_login(db: Session = Depends(get_db)):
+    """Create a private, temporary account filled with sample data."""
+    if not settings.demo_enabled:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="The demo is not available")
+    try:
+        user = create_demo_user(db)
+    except DemoLimitReached:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The demo is busy right now. Please try again later.",
         )
     return Token(access_token=create_access_token(user.id))
 

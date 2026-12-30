@@ -6,9 +6,11 @@ import ExpensesPage from "./ExpensesPage";
 import DashboardPage from "./DashboardPage";
 import BudgetsPage from "./BudgetsPage";
 import CategoriesPage from "./CategoriesPage";
+import AssistantPage from "./AssistantPage";
 
 const PAGES = [
   { id: "dashboard", label: "Dashboard" },
+  { id: "assistant", label: "Ask AI" },
   { id: "expenses", label: "Expenses" },
   { id: "budgets", label: "Budgets" },
   { id: "categories", label: "Categories" },
@@ -96,14 +98,20 @@ function Home({ onLogout }) {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <span className="user-email" title={user.email}>{user.email}</span>
+          <span className="user-email" title={user.email}>{user.is_demo ? "Demo account" : user.email}</span>
           <button className="small secondary" onClick={onLogout}>Log out</button>
         </div>
       </aside>
 
       <main className="content page-enter" key={page}>
+        {user.is_demo && (
+          <p className="demo-note">
+            You're in a private demo with sample data. Change anything you like; it's deleted after a day.
+          </p>
+        )}
         <h1>{current.label}</h1>
         {page === "dashboard" && <DashboardPage />}
+        {page === "assistant" && <AssistantPage />}
         {page === "expenses" && <ExpensesPage />}
         {page === "budgets" && <BudgetsPage />}
         {page === "categories" && <CategoriesPage />}

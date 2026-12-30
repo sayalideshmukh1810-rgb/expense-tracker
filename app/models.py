@@ -13,6 +13,10 @@ from sqlalchemy import (
 
 
 
+# example.com is reserved and has no mailbox, so nobody can verify a real account here.
+DEMO_EMAIL_SUFFIX = "@demo.example.com"
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -27,6 +31,10 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+    @property
+    def is_demo(self) -> bool:
+        return self.email.endswith(DEMO_EMAIL_SUFFIX)
 
 
 class Category(Base):

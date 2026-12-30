@@ -33,6 +33,7 @@ class UserOut(BaseModel):
     id: int
     email: EmailStr
     is_verified: bool
+    is_demo: bool
     created_at: datetime
 
 

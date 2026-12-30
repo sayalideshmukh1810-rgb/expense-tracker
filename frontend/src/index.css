@@ -339,3 +339,32 @@ button.small.secondary { margin-top: 0; }
     animation: none;
   }
 }
+
+/* ---------- Demo ---------- */
+button.demo-button { margin-top: 10px; background: transparent; color: var(--burgundy); border: 1.5px solid var(--burgundy); }
+button.demo-button:hover { background: var(--burgundy-soft); }
+.demo-note { margin: 0; padding: 10px 16px; border-radius: var(--radius-sm); background: var(--xanthous-soft); font-size: 14px; }
+
+/* ---------- AI assistant ---------- */
+.content { min-width: 0; }
+.chat { display: flex; flex-direction: column; gap: 20px; min-height: min(560px, 70vh); }
+.chat-log { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.chat-empty { margin: auto 0; }
+.chat-empty h2 { margin-bottom: 6px; font-size: 22px; }
+.chat-empty .muted { margin: 0; font-size: 14px; max-width: 460px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+button.chip { width: auto; padding: 9px 16px; background: var(--cream); color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; }
+button.chip:hover { background: var(--xanthous-soft); }
+.bubble { max-width: 80%; padding: 12px 18px; border-radius: 20px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.bubble p { margin: 0; white-space: pre-wrap; }
+.bubble.user { align-self: flex-end; background: var(--burgundy); color: var(--white); }
+.bubble.assistant { align-self: flex-start; background: var(--cream); }
+.bubble.failed { background: var(--burgundy-soft); }
+.bubble.pending { color: var(--muted); }
+.verified { display: block; margin-top: 8px; font-size: 13px; color: var(--success); font-weight: 500; }
+.chat-form { display: flex; gap: 10px; }
+.chat-form input { margin-top: 0; border-radius: 999px; padding-left: 20px; min-width: 0; }
+.chat-form button { width: auto; padding: 12px 26px; }
+@media (max-width: 768px) {
+  .bubble { max-width: 92%; }
+}

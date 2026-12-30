@@ -46,6 +46,19 @@ export async function login(email, password) {
   setToken(data.access_token);
 }
 
+export async function startDemo() {
+  const data = await apiFetch("/auth/demo", { method: "POST" });
+  setToken(data.access_token);
+}
+
+export async function askAssistant(question) {
+  return apiFetch("/assistant/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+}
+
 export async function register(email, password) {
   await apiFetch("/auth/register", {
     method: "POST",

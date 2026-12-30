@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { login, register, resendCode, verifyEmail } from "./api";
+import { login, register, resendCode, startDemo, verifyEmail } from "./api";
 
 export default function LoginPage({ onLoggedIn }) {
   const [mode, setMode] = useState("login"); // "login" | "register" | "verify"
@@ -9,6 +9,7 @@ export default function LoginPage({ onLoggedIn }) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
 
   function goTo(newMode) {
     setMode(newMode);
@@ -42,6 +43,26 @@ export default function LoginPage({ onLoggedIn }) {
       }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDemo() {
+    setError("");
+    setDemoLoading(true);
+    // The free server sleeps when idle, so explain the wait if it's a cold start.
+    const slow = setTimeout(
+      () => setInfo("Waking up the server. The first visit can take about a minute."),
+      3000,
+    );
+    try {
+      await startDemo();
+      onLoggedIn();
+    } catch (err) {
+      setInfo("");
+      setError(err.message);
+      setDemoLoading(false);
+    } finally {
+      clearTimeout(slow);
     }
   }
 
@@ -93,10 +114,16 @@ export default function LoginPage({ onLoggedIn }) {
         {info && <p className="info">{info}</p>}
         {error && <p className="error">{error}</p>}
 
-        <button type="submit" disabled={loading || (mode === "verify" && code.length !== 6)}>
+        <button type="submit" disabled={loading || demoLoading || (mode === "verify" && code.length !== 6)}>
           {loading ? "Please wait..." : buttons[mode]}
         </button>
       </form>
+
+      {mode === "login" && (
+        <button type="button" className="demo-button" onClick={handleDemo} disabled={loading || demoLoading}>
+          {demoLoading ? "Opening demo..." : "Try the demo, no sign-up"}
+        </button>
+      )}
 
       {mode === "verify" ? (
         <>
